@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Siklus Air - Kelas 4 MI</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--langit:#bfeaff;--laut:#0668a8;--tinta:#12344d;--matahari:#ffd43b;--benar:#c9f7c5;--salah:#ffd3d3;--kartu:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Baloo 2',system-ui,sans-serif;background:linear-gradient(var(--langit) 0 70%,#5cc8e8) fixed;color:var(--tinta);min-height:100vh;padding:16px}
+main{max-width:560px;margin:auto}
+h1{text-align:center;font-size:1.8rem;color:var(--laut)}
+.kartu{background:var(--kartu);border:3px solid var(--laut);border-radius:24px;padding:20px;margin-top:12px;box-shadow:0 6px 0 var(--laut)}
+.info{display:flex;justify-content:space-between;font-weight:700}
+.tabung{height:16px;background:#e3f4fc;border-radius:9px;overflow:hidden;margin:6px 0 14px}
+#isi{height:100%;background:#1ea7e1;transition:width .4s}
+h2{font-size:1.3rem;line-height:1.4;margin-bottom:14px}
+button{display:block;width:100%;min-height:58px;margin-top:12px;padding:10px 16px;font:700 1.1rem 'Baloo 2',system-ui,sans-serif;color:var(--tinta);background:#fff;border:3px solid var(--laut);border-radius:18px;box-shadow:0 4px 0 var(--laut);cursor:pointer;text-align:left}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--laut)}
+button:focus-visible{outline:4px solid #ff7a00;outline-offset:2px}
+button:disabled{cursor:default}
+button.benar{background:var(--benar)}
+button.salah{background:var(--salah)}
+button.utama{background:var(--matahari);text-align:center;font-size:1.3rem}
+#umpan{margin-top:16px;padding:14px;border-radius:16px;font-size:1.05rem}
+.besar{font-size:4rem;text-align:center}
+.tengah{text-align:center}
+input{width:100%;font:600 1.1rem 'Baloo 2',system-ui,sans-serif;padding:12px;border:3px solid var(--laut);border-radius:14px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>💧 Petualangan Siklus Air</h1>
+<section class="kartu" id="layar" aria-live="polite"></section>
+</main>
+<script>
+// Format: [pertanyaan, [pilihan; yang PERTAMA adalah jawaban benar], penjelasan]
+const soal = [
+ ["Sumber panas utama yang membuat air laut menguap adalah …",["☀️ Matahari","🌙 Bulan","🔥 Api unggun","⭐ Bintang malam"],"Panas matahari membuat air berubah menjadi uap."],
+ ["Perubahan air menjadi uap air disebut …",["Evaporasi (penguapan)","Kondensasi (pengembunan)","Presipitasi (hujan)","Infiltrasi (peresapan)"],"Evaporasi terjadi saat air cair berubah menjadi gas."],
+ ["Penguapan air dari daun tumbuhan disebut …",["Transpirasi","Fotosintesis","Kondensasi","Infiltrasi"],"Tumbuhan melepaskan uap air, terutama lewat daun."],
+ ["Uap air di langit mendingin lalu menjadi titik-titik air. Peristiwa ini disebut …",["Kondensasi","Evaporasi","Transpirasi","Peresapan"],"Kondensasi adalah pengembunan. Dari sinilah awan terbentuk."],
+ ["Kumpulan titik-titik air di langit akan membentuk …",["☁️ Awan","🌈 Pelangi","💨 Angin","⚡ Petir"],"Awan tersusun dari titik air atau kristal es yang sangat kecil."],
+ ["Turunnya air dari awan ke bumi disebut …",["Presipitasi","Evaporasi","Kondensasi","Transpirasi"],"Presipitasi bisa berupa hujan, salju, atau hujan es."],
+ ["Air hujan yang meresap ke dalam tanah disebut …",["Infiltrasi","Evaporasi","Presipitasi","Kondensasi"],"Air yang meresap menjadi cadangan air tanah."],
+ ["Manakah urutan siklus air yang benar?",["Penguapan → pengembunan → hujan","Hujan → pengembunan → penguapan","Pengembunan → penguapan → hujan","Penguapan → hujan → pengembunan"],"Air menguap, mengembun menjadi awan, lalu turun sebagai hujan."],
+ ["Kegiatan yang membantu menjaga persediaan air tanah adalah …",["🌳 Menanam pohon","🪓 Menebang hutan","🧱 Menyemen seluruh halaman","🗑️ Membuang sampah ke sungai"],"Akar pohon membantu air meresap ke dalam tanah."],
+ ["Air adalah nikmat Allah. Sikap kita sebaiknya …",["🤲 Bersyukur dan hemat air","Membiarkan keran terbuka","Bermain air sepuasnya","Mengotori sumber air"],"Kita diajarkan tidak boros, bahkan ketika berwudu."]
+];
+const layar = document.getElementById("layar");
+let no, skor, urut, nama = "";
+const acak = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a };
+
+function awal(){
+  layar.innerHTML = `<div class="besar">🌊☀️☁️🌧️</div>
+  <p class="tengah">Bismillah! Jawab 10 soal tentang perjalanan air.</p>
+  <input id="nama" placeholder="Tulis namamu" maxlength="30" aria-label="Nama">
+  <button class="utama" id="mulai">Mulai kuis</button>`;
+  document.getElementById("nama").value = nama;
+  document.getElementById("mulai").onclick = () => {
+    nama = document.getElementById("nama").value.trim();
+    no = 0; skor = 0; urut = acak(soal); tampil();
+  };
+}
+
+function tampil(){
+  const [tanya, pilihan, jelas] = urut[no];
+  layar.innerHTML = `<div class="info"><span>Soal ${no+1} dari ${urut.length}</span><span id="nilai">⭐ Skor: ${skor*10}</span></div>
+  <div class="tabung"><div id="isi" style="width:${no*10}%"></div></div>
+  <h2>${tanya}</h2><div id="opsi"></div><div id="umpan" hidden></div>`;
+  const opsi = document.getElementById("opsi");
+  acak(pilihan).forEach(teks => {
+    const b = document.createElement("button");
+    b.textContent = teks;
+    if(teks === pilihan[0]) b.dataset.benar = "1";
+    b.onclick = () => jawab(b, pilihan[0], jelas);
+    opsi.appendChild(b);
+  });
+  scrollTo(0,0);
+}
+
+function jawab(tombol, kunci, jelas){
+  const benar = tombol.textContent === kunci;
+  if(benar) skor++;
+  document.querySelectorAll("#opsi button").forEach(b => {
+    b.disabled = true;
+    if(b.dataset.benar){ b.classList.add("benar"); b.textContent += " ✅"; }
+  });
+  if(!benar){ tombol.classList.add("salah"); tombol.textContent += " ❌"; }
+  document.getElementById("nilai").textContent = `⭐ Skor: ${skor*10}`;
+  document.getElementById("isi").style.width = (no+1)*10 + "%";
+  const u = document.getElementById("umpan");
+  u.hidden = false;
+  u.style.background = benar ? "var(--benar)" : "var(--salah)";
+  u.innerHTML = `<b>${benar ? "🎉 Masya Allah, benar!" : "💪 Belum tepat, ayo semangat!"}</b><br>${jelas}`;
+  const lanjut = document.createElement("button");
+  lanjut.className = "utama";
+  lanjut.textContent = no < urut.length-1 ? "Soal berikutnya" : "Lihat nilaiku";
+  lanjut.onclick = () => { no++; no < urut.length ? tampil() : hasil(); };
+  layar.appendChild(lanjut);
+  lanjut.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function hasil(){
+  const nilai = skor*10;
+  const [ikon, pesan] = nilai >= 90 ? ["🏆","Hebat sekali! Kamu ahli siklus air."]
+    : nilai >= 70 ? ["🌟","Bagus! Sedikit lagi sempurna."]
+    : ["🌱","Ayo belajar lagi, kamu pasti bisa!"];
+  layar.innerHTML = `<div class="besar">${ikon}</div><div class="tengah">
+  <h2 id="siapa"></h2><div class="besar"><b>${nilai}</b></div>
+  <p>Benar ${skor} dari ${urut.length} soal.</p><p>${pesan}</p></div>
+  <button class="utama" id="ulang">Main lagi</button>`;
+  document.getElementById("siapa").textContent = "Alhamdulillah, selesai" + (nama ? ", " + nama : "") + "!";
+  document.getElementById("ulang").onclick = awal;
+  scrollTo(0,0);
+}
+awal();
+</script>
+</body>
+</html>
